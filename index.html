@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Mes résolutions</title>
 <meta name="description" content="Suivi personnel en français pour les résolutions, les habitudes et les objectifs. Un cadran holographique cyan et or montre les habitudes du jour.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#040a0e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,10 +14,16 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="icon" href="./icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="./icons/lancement-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="./icons/lancement-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="./icons/lancement-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="./icons/lancement-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="./icons/lancement-1260x2736.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="./icons/lancement-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="./icons/lancement-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="./icons/lancement-1320x2868.png">
 <link href="./fonts/fonts.css" rel="stylesheet">
 <style>
-html,body{min-height:100dvh;min-height:-webkit-fill-available}
-body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 input,select,textarea{font-size:16px}
 #sc .sav{display:grid;gap:8px;margin:0 0 4px}
 #sc .sav button{width:100%;min-height:52px}
@@ -449,7 +455,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 
 </style>
 <nav aria-label="Commandes"><div>
-<button id="now" aria-label="Cadran, aujourd'hui">0</button><button id="plus" class="go" aria-label="Ajouter">+</button></div></nav>
+<button id="now" aria-label="Cadran, aujourd'hui">0</button><button id="plus" class="go">Ajouter</button></div></nav>
 <div id="toast" role="status" hidden><span></span><button id="undo">Annuler</button></div>
 <style>
 dialog{border:0;border-top:2px solid var(--cy);background:var(--nu);color:var(--ink);width:100%;max-width:560px;max-height:90dvh;margin:auto auto 0;overflow:auto;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))}
@@ -717,6 +723,19 @@ header.w #brief{margin-top:2px}
 #z1 .hmot{font:inherit;color:inherit}.dx #z1 .hmot{display:none}
 #goals .rc:not(.u) .rl em{height:24px}#goals .rc.u .rl em{height:auto}
 @media(orientation:landscape) and (max-height:480px){header h1{font-size:18px}header.w #brief{left:200px;right:160px}}
+</style>
+<style>
+/* Coquille d'app : la page ne bouge pas et ne grossit pas. Seuls les panneaux trop longs défilent, sans rebond */
+html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#040a0e}
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
+html{touch-action:pan-x pan-y}
+body{position:fixed;inset:0 0 auto;width:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg,canvas,a{-webkit-user-drag:none}
+#place,.mv-p,dialog,#sh,#dlg,#vr{overscroll-behavior:none}
+header,nav,#stage,#hero{touch-action:none}#goals{touch-action:pan-x}#stage #place,#stage .mv-p,dialog{touch-action:pan-y}
+/* Un seul bouton en bas, à la largeur des cartes */
+body nav>div{grid-template-columns:minmax(0,1fr)}body nav #plus{grid-column:1;gap:12px;width:100%;color:var(--t1);font:600 17px/24px "Exo 2",sans-serif}#plus::before{color:var(--a)}
 </style>
 <script type="module">
 import { openStore, replaceAllDocs, downloadBackup, requestPersistentStorage } from "./store.js";
@@ -1126,7 +1145,11 @@ let drag=null,rq=0;
 const at=e=>{const r=$('core').getBoundingClientRect(),a=(Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI+360)%360;return Math.min(len-1,Math.floor(a/360*len))};
 const spin=i=>{let d=add(dy+'-01-01',i);if(d>today)d=today;if(d!==day){day=d;month=d.slice(0,7);try{navigator.vibrate?.(4)}catch{}drag!==null?dial():draw()}};
 $('rh').addEventListener('click',e=>spin(at(e)));
-let kt,kg=null;document.addEventListener('touchstart',e=>{if(!place&&e.target.closest?.('#kn'))e.preventDefault()},{passive:false});
+let kt,kg=null;document.addEventListener('touchstart',e=>{if(e.touches.length>1||!place&&e.target.closest?.('#kn'))e.cancelable&&e.preventDefault()},{passive:false});
+/* Coquille d'app : Safari ignore user-scalable=no, seuls ces événements arrêtent le pincement */
+for(const t of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('contextmenu',e=>{if(!e.target.closest?.('input,textarea'))e.preventDefault()});
+document.addEventListener('dragstart',e=>e.preventDefault());
 $('kn').addEventListener('pointerdown',e=>{clearTimeout(kt);const go=()=>{drag=gap(dy+'-01-01',day);try{$('kn').setPointerCapture(e.pointerId);navigator.vibrate?.(8)}catch{}};if(e.pointerType==='mouse'){e.preventDefault();go()}else{kg={go,x:e.clientX,y:e.clientY};kt=setTimeout(()=>{kg=null;go()},160)}});
 for(const t of['pointerup','pointercancel'])$('kn').addEventListener(t,()=>{clearTimeout(kt);kg=null});
 $('kn').addEventListener('pointermove',e=>{if(kg&&Math.hypot(e.clientX-kg.x,e.clientY-kg.y)>8){clearTimeout(kt);const g=kg.go;kg=null;g()}if(drag===null)return;const i=at(e);if(Math.abs(i-drag)>len/2)return;drag=i;cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>spin(i))});
@@ -1673,7 +1696,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});   // sans écoute
   /* Clavier de l'iPhone : il couvre la page sans la rétrécir, alors la feuille ouverte se place au-dessus */
   const f=()=>{const h=D.clientHeight,o=V.scale<1.05&&h-V.height>120,w=K.contains('clv');D.style.setProperty('--vv',V.height+'px');D.style.setProperty('--kb',Math.max(0,h-V.height-V.offsetTop)+'px');K.toggle('clv',o);if(o&&!w&&champ())document.activeElement.scrollIntoView({block:'nearest'})};
   if(V)for(const t of['resize','scroll'])V.addEventListener(t,f);
-  document.addEventListener('focusout',()=>setTimeout(()=>{if(!champ()&&scrollY)scrollTo(0,0)},150));   // iOS laisse parfois la page décalée
+  const cale=()=>{if(!champ()&&(scrollY||scrollX||V?.offsetTop>1)){scrollTo(0,0);document.body.scrollTop=D.scrollTop=0}};document.addEventListener('focusout',()=>{for(const t of[60,200,450])setTimeout(cale,t)});addEventListener('scroll',cale,{passive:true});V?.addEventListener('resize',()=>setTimeout(cale,60));addEventListener('pageshow',cale);document.addEventListener('visibilitychange',cale);   // iOS laisse parfois la page décalée
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('hx').hidden)hx.show()})}
 /* Z6 : formulaires. Rien n'est enregistré ici : dates en mots, unités, erreur à côté du champ */
 const MC=['janv.','févr.','mars','avr.','mai','juin','juill.','août','sept.','oct.','nov.','déc.'];
@@ -1777,8 +1800,8 @@ document.addEventListener('visibilitychange',rapVoir);
 let rpc='',rpt=null;const rpm={},rpd=r=>rpm[r.id]||(r.id==='soir'&&items.rappels?.soirH||(r.id==='soir'?'21:00':'19:00'));
 /* L'interrupteur d'une habitude : dans sa fiche. Celui du soir : dans Réglages */
 function rapRow(r,n,q){const h=r.heure;return`<div${h?' class="on"':''}><p>${n}<span>${q}</span></p><span class="fe-hh"><input type="time" id="rh-${r.id}" data-rh="${r.id}" value="${h||rpd(r)}" aria-label="Heure de l'alarme : ${esc(r.nom)}"${h?'':' disabled'}><span class="dj" aria-hidden="true">${heu(h||rpd(r))}</span></span><button id="rp-${r.id}" data-rp="${r.id}" aria-pressed="${!!h}" aria-label="Alarme : ${esc(r.nom)}"><i></i></button></div>`}
-function rapHab(id){const r=rapL().find(r=>r.id===id);return r?`<div class="z5l rp" style="margin-top:16px">${rapRow(r,'Alarme',!r.heure?'Notée dans l\'app, sans bloquer.':'Heure notée dans l\'app.')}</div>`:''}
-function rapSoir(){return of('habit').length?`<p class="z5t">Alarme de tes habitudes</p><div class="z5l rp">${rapRow(rapL()[0],'Chaque soir','Pour cocher ta journée')}</div>`:''}
+function rapHab(id){const r=rapL().find(r=>r.id===id);return r?`<div class="z5l rp" style="margin-top:16px">${rapRow(r,'Alarme',!r.heure?'Sans bloquer l\'app.':'Ne sonne pas encore. Demande à Claude de la mettre sur ton iPhone.')}</div>`:''}
+function rapSoir(){return of('habit').length?`<p class="z5t">Alarme de tes habitudes</p><div class="z5l rp">${rapRow(rapL()[0],'Chaque soir',rapLire('soir')?'Ne sonne pas encore. Demande à Claude de la mettre sur ton iPhone.':'Pour cocher ta journée')}</div>`:''}
 const rapLi=f=>`<div class="rv${f.done?' ok':tard(f)?' late':''}"><button class="ck" id="rk-${f.id}" data-rk="${f.id}" aria-pressed="${!!f.done}" aria-label="Fait : ${esc(f.name)}">${f.done?'✓':''}</button><button class="tx" id="rv-${f.id}" data-edit="${f.id}"><b>${esc(f.name)}</b><span>${!f.done&&tard(f)?'En retard : '+rel(f.date).replace(/^./,c=>c.toLowerCase()):rel(f.date)}<i>, </i></span><em>${heu(f.time)}</em></button></div>`;
 function rapp(x){const L=rap1(),E=rapEtat(),F=of('rappel').filter(f=>f.done).sort((a,b)=>b.done<a.done?-1:1).slice(0,10),li=rapLi;
   return`<div class="hd"><h2 id="sht" style="font-size:22px">Rappels</h2>${x}</div>`
@@ -2071,7 +2094,7 @@ $('f').addEventListener('change',e=>{if(cur?.kind!=='habit')return;if(e.target.i
 /* Ajoutée : on la voit, et on sait quoi faire */
 $('f').addEventListener('submit',()=>{if(cur?.kind!=='habit'||cur.id||$('dlg').open)return;const h=of('habit').at(-1),un=of('habit').length<2;if(!h)return;
   if(un&&!of('res').length)ignite();const c=$('ob-R-'+(groups(day).find(g=>g.H.some(x=>x.id===h.id))?.r?.id||'x'));if(c&&!place)setTimeout(()=>$('goals').scrollTo({left:c.offsetLeft-16,behavior:calm?'auto':'smooth'}),300);
-  toast(h.rap?`Alarme à ${heu(h.rap)}.`:`C'est ajouté. ${h.start>today?`Ça commence le ${jm(h.start)}.`:un?"Touche-la dans le cercle pour la cocher.":'Habitude ajoutée.'}`)});
+  toast(h.rap?`Alarme à ${heu(h.rap)}.`:h.start>today?`C'est ajouté. Ça commence le ${jm(h.start)}.`:un?"C'est ajouté. Touche-la dans le cercle pour la cocher.":'Habitude ajoutée.')});
 
 /* Feuilles : la date et l'heure écrites en mots suivent le doigt, l'erreur de la capsule s'efface dès qu'on corrige, le message d'attente est le seul qui tourne */
 const feNet=()=>{if($('cape'))$('cape').hidden=true;$('sc').querySelectorAll('[aria-invalid]').forEach(x=>{x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby')})};
