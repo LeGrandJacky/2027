@@ -11,14 +11,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mes résolutions">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<link rel="icon" href="/icons/favicon-32.png" sizes="32x32">
-<link href="/fonts/fonts.css" rel="stylesheet">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/favicon-32.png" sizes="32x32">
+<link href="./fonts/fonts.css" rel="stylesheet">
 <style>
 html,body{min-height:100dvh;min-height:-webkit-fill-available}
 body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 input,select,textarea{font-size:16px}
+#sc .sav{display:grid;gap:8px;margin:0 0 4px}
+#sc .sav button{width:100%;min-height:52px}
 </style>
 <style>
 :root{--bg:var(--e1);--pan:var(--e2);--ink:var(--t1);--mute:var(--t2);--cy:#6ee5fe;--pa:var(--a);--dim:var(--tr1);--au:#ffc345;--red:var(--rouge);--ress:cubic-bezier(.35,.75,.4,.94)}
@@ -717,7 +719,7 @@ header.w #brief{margin-top:2px}
 @media(orientation:landscape) and (max-height:480px){header h1{font-size:18px}header.w #brief{left:200px;right:160px}}
 </style>
 <script type="module">
-import { openStore, replaceAllDocs, downloadBackup } from "/store.js";
+import { openStore, replaceAllDocs, downloadBackup, requestPersistentStorage } from "./store.js";
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
@@ -1001,7 +1003,7 @@ function drawSheet(){
     o=`<div class="hd"><div style="flex:1"><span class="lb o c3">Objectif</span><h2 id="sht" style="font-size:22px">${esc(g.name)}</h2></div>${x}</div>${items[g.res]&&place!=='R-'+g.res?`<p class="mute">Pour la résolution : ${esc(items[g.res].name)}</p>`:''}${goalcard(g)}<button class="op del" id="dg" data-del="${g.id}">Supprimer cet objectif</button><div class="act" style="margin-top:16px"><button data-edit="${g.id}">Modifier</button></div>`}
   else if(sheet.k==='del'){const q=items[sheet.id];if(!q){$('sh').close();return}const L=lies(sheet.id);
     o=`<div class="hd"><h2 id="sht" style="font-size:22px">Supprimer « ${esc(q.name)} » ?</h2>${x}</div><p class="fe-su">Elle contient :</p><div class="z5l">${L.map(k=>`<div class="ln"><span>${esc(k.name)}</span><span class="mute" style="flex:none">${k.kind==='habit'?fqc(k):'Objectif'}</span></div>`).join('')}</div><div class="big"><button class="fe-dgp" id="dt1" data-dtout="${sheet.id}">Tout supprimer<span class="mute">La résolution et tout ce qu'elle contient</span></button><button id="dt0" data-dseul="${sheet.id}">Supprimer seulement la résolution<span class="mute">${L.some(k=>k.kind==='habit')?'Ses habitudes vont dans « Mes habitudes »':'Ce qu\'elle contient reste'}</span></button></div>`}
-  else if(sheet.k==='set')o=`<div class="hd"><h2 id="sht" style="font-size:22px">Réglages</h2>${x}</div><p class="z5t">Couleur</p><div class="z5c">${TH.map((t,i)=>`<button id="th${i}" data-th="${i}" aria-pressed="${thi===i}" style="--k:${t[0]}"><i></i>${t[1]}</button>`).join('')}</div><div class="z5l"><button id="son" aria-pressed="${snd}"><span>Son</span><span class="mute">${snd?'activé':'coupé'}</span><i></i></button></div>${rapSoir()}${capl()?`<p class="z5t">Capsule</p>${capl()}`:''}<p class="z5t">Sauvegarde</p><div class="z5l"><button id="exp">Exporter une copie</button><button id="imp">Importer une copie</button></div><input id="impf" type="file" accept="application/json,.json" hidden><p class="mute" style="margin-top:8px">Tes données restent sur ton compte. Une copie JSON sert de filet si tu changes d'appareil hors ligne.</p>`;
+  else if(sheet.k==='set')o=`<div class="hd"><h2 id="sht" style="font-size:22px">Réglages</h2>${x}</div><p class="z5t">Sauvegarde</p><div class="sav"><button id="exp" class="go">Exporter une copie</button><button id="imp">Importer une copie</button></div><input id="impf" type="file" accept="application/json,.json" hidden><p class="mute" style="margin:8px 0 4px">Tes données restent sur cet appareil. Exporte une copie JSON pour ne rien perdre si tu changes de téléphone.</p><p class="z5t">Couleur</p><div class="z5c">${TH.map((t,i)=>`<button id="th${i}" data-th="${i}" aria-pressed="${thi===i}" style="--k:${t[0]}"><i></i>${t[1]}</button>`).join('')}</div><div class="z5l"><button id="son" aria-pressed="${snd}"><span>Son</span><span class="mute">${snd?'activé':'coupé'}</span><i></i></button></div>${rapSoir()}${capl()?`<p class="z5t">Capsule</p>${capl()}`:''}`;
   else if(sheet.k==='rap')o=rapp(x);
   else if(sheet.k==='appr'){o=appr(x);if(!o){$('sh').close();return}}
   else if(sheet.k==='cap'){o=capf(x);if(!o){$('sh').close();return}}
@@ -2102,8 +2104,9 @@ const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 async function start(d){
   if(d?.day){day=!d.today||d.day===d.today?today:d.day;month=day===d.day&&d.month||day.slice(0,7);if(['sem','mois','3d'].includes(d.vz))vz=d.vz;if(typeof d.place==='string')place=d.place;if(d.pk?.length){pk=d.pk.map(p=>({...p}));pn=d.pn}}
   draw();
-  const slow=setTimeout(()=>say("Tes données n'arrivent pas. Vérifie ta connexion."),10000);
+  const slow=setTimeout(()=>say("Tes données n'arrivent pas. Ferme l'app et rouvre-la."),10000);
   let back=d;vr.reprend(d?.vr);
+  requestPersistentStorage();
   try{
     col=openStore();
     col.onSnapshot(s=>{
@@ -2113,7 +2116,7 @@ async function start(d){
       if(!was&&fresh){Object.keys(draft).forEach(sendNote)}
       if(fresh)ignite();
       if(fresh&&back){const r=back;back=null;if(r.sheet&&r.sheet.k!=='day')openSheet({...r.sheet});if(r.nd&&r.note!=null&&(items['n-'+r.nd]?.text||'')!==r.note){draft[r.nd]=r.note;sendNote(r.nd)}if(r.form){const v={...r.form.v};if('ev'in v)v.ev=v.mode==='ev'?+v.ev:0;open(r.form.kind,r.form.id,v)}}
-    },e=>{clearTimeout(slow);console.error(e);ready=fresh=false;draw();say(e?.code==='unauthenticated'?"Connecte-toi pour voir tes habitudes.":"L'app n'a plus accès à tes données. Ferme-la et rouvre-la.")});
+    },e=>{clearTimeout(slow);console.error(e);ready=fresh=false;draw();say("L'app n'a plus accès à tes données. Ferme-la et rouvre-la.")});
   }catch(e){clearTimeout(slow);console.error(e);say("Tes données ne se chargent pas. Ferme l'app et rouvre-la.")}
 }
 start({});
@@ -2129,7 +2132,7 @@ document.addEventListener("change",async e=>{
     location.reload();
   }catch{toast("Cette copie n'a pas pu être lue.")}
 });
-if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
 }
 </script>
 </body>

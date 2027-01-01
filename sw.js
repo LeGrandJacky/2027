@@ -1,24 +1,24 @@
-const CACHE = "mes-resolutions-v1";
+const CACHE = "mes-resolutions-v2";
 const SHELL = [
-  "/",
-  "/index.html",
-  "/store.js",
-  "/manifest.webmanifest",
-  "/fonts/fonts.css",
-  "/fonts/Exo2-400-latin.woff2",
-  "/fonts/Exo2-400-latinext.woff2",
-  "/fonts/Exo2-600-latin.woff2",
-  "/fonts/Exo2-600-latinext.woff2",
-  "/fonts/Oxanium-500-latin.woff2",
-  "/fonts/Oxanium-500-latinext.woff2",
-  "/fonts/Oxanium-700-latin.woff2",
-  "/fonts/Oxanium-700-latinext.woff2",
-  "/icons/apple-touch-icon.png",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/icon-512-maskable.png",
-  "/icons/favicon-32.png",
-];
+  "./",
+  "./index.html",
+  "./store.js",
+  "./manifest.webmanifest",
+  "./fonts/fonts.css",
+  "./fonts/Exo2-400-latin.woff2",
+  "./fonts/Exo2-400-latinext.woff2",
+  "./fonts/Exo2-600-latin.woff2",
+  "./fonts/Exo2-600-latinext.woff2",
+  "./fonts/Oxanium-500-latin.woff2",
+  "./fonts/Oxanium-500-latinext.woff2",
+  "./fonts/Oxanium-700-latin.woff2",
+  "./fonts/Oxanium-700-latinext.woff2",
+  "./icons/apple-touch-icon.png",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-512-maskable.png",
+  "./icons/favicon-32.png",
+].map((path) => new URL(path, self.location).href);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -35,10 +35,8 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/")) {
-    event.respondWith(fetch(req).catch(() => new Response(JSON.stringify({ error: "offline" }), { status: 503, headers: { "content-type": "application/json" } })));
-    return;
-  }
+  const scope = new URL("./", self.location).href;
+  if (!url.href.startsWith(scope) && url.href !== scope.slice(0, -1)) return;
   event.respondWith(
     caches.match(req).then((hit) => {
       const fresh = fetch(req)
@@ -49,7 +47,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => hit);
+        .catch(() => hit || caches.match(new URL("./index.html", self.location).href));
       return hit || fresh;
     }),
   );

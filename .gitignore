@@ -1,8 +1,5 @@
+.DS_Store
+*.log
 node_modules/
 .next/
 .pglite/
-out/
-*.log
-.DS_Store
-.env
-.env.*
