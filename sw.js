@@ -1,4 +1,4 @@
-const CACHE = "mes-resolutions-v4";
+const CACHE = "mes-resolutions-v5";
 const SHELL = [
   "./",
   "./index.html",
